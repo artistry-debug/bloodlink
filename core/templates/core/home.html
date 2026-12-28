@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}{% block body %}
+<section class="hero">
+    <h1>Hello, {{ user.username }}</h1>
+    {% if profile %}<p>Your blood group is <b>{{ profile.blood_group }}</b>. {% if profile.is_donor and profile.available %}You are available to donate.{% else %}You are not receiving new requests.{% endif %}</p>
+    {% else %}<p>Complete your profile so donors and requesters can reach you.</p>{% endif %}
+    <a class="btn" href="{% url 'new_request' %}">Request blood</a><a class="btn" href="{% url 'profile' %}">Update profile</a>
+</section>
+<div class="cols">
+    <section>
+        <h2>Requests that need you</h2>
+        {% for m in alerts %}<div class="row"><span class="group"><span>{{ m.request.blood_group }}</span></span><a href="{% url 'detail' m.request.pk %}">{{ m.request.hospital }}, {{ m.request.area }}</a><br><small>{{ m.request.get_urgency_display }}. {{ m.get_response_display|default:"Waiting for your answer" }}</small></div>
+        {% empty %}<p class="row">No open requests match you right now.</p>{% endfor %}
+    </section>
+    <section>
+        <h2>Your requests</h2>
+        {% for r in mine %}<div class="row"><span class="group"><span>{{ r.blood_group }}</span></span><a href="{% url 'detail' r.pk %}">{{ r.hospital }}</a><br><small>{{ r.get_status_display }}</small></div>
+        {% empty %}<p class="row">You have not requested blood yet.</p>{% endfor %}
+    </section>
+</div>{% endblock %}

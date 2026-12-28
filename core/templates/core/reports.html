@@ -1,0 +1,4 @@
+{% extends "core/base.html" %}{% block body %}<h1>Operational report</h1>
+<p>Total requests: {{ total }}<br>Available donors: {{ donors }}<br>Requests with a donor response: {{ connected }}<br>Average first response: {{ minutes|default_if_none:"no data" }}{% if minutes is not None %} min{% endif %}</p>
+<h2>By status</h2>{% for s in by_status %}<div class="row">{{ s.status }}: {{ s.n }}</div>{% endfor %}
+<h2>Reported requests</h2>{% for r in reported %}<div class="row"><a href="{% url 'admin:core_bloodrequest_change' r.pk %}">{{ r }}</a></div>{% empty %}<p>None.</p>{% endfor %}{% endblock %}

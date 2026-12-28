@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}{% block body %}
+<h1><span class="group">{{ r.blood_group }}</span>{{ r.hospital }}</h1>
+<p>{{ r.units }} unit(s), {{ r.get_urgency_display }}, {{ r.area }}, {{ r.city }}. Status: <b>{{ r.get_status_display }}</b></p>
+{% if mine and r.is_open %}
+<form method="post" action="{% url 'respond' r.pk %}">{% csrf_token %}<button name="answer" value="accepted">I can donate</button><button name="answer" value="declined">I can't donate</button></form>
+{% if mine.response == "accepted" %}<p class="row">Contact the requester: {{ contact.phone }}</p>{% endif %}
+<form method="post" action="{% url 'report' r.pk %}">{% csrf_token %}<button>Report as false</button></form>{% endif %}
+{% if owner %}{% if r.is_open %}<form method="post" action="{% url 'set_status' r.pk %}">{% csrf_token %}<button name="status" value="fulfilled">Mark fulfilled</button><button name="status" value="cancelled">Cancel request</button></form>{% endif %}
+<h2>Matched donors</h2>
+{% for m in matches %}<div class="row"><span class="group">{{ m.donor.profile.blood_group }}</span>{{ m.donor.username }}, {{ m.donor.profile.area }}<br>{{ m.get_response_display|default:"No answer yet" }}{% if m.response == "accepted" %}: {{ m.donor.profile.phone }}{% endif %}</div>
+{% empty %}<p>No compatible donor is available in this city. Contact a hospital blood bank now.</p>{% endfor %}{% endif %}{% endblock %}
